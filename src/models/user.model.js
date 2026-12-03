@@ -25,7 +25,7 @@ const userSchema = new Schema(
             index: true
         },
         avatar: {
-        type: String, // cloudanary url
+        type: String, // cloudana ry url
         required: true,
         },
         coverImage: {
@@ -59,5 +59,29 @@ userSchema.pre("save", async function (next) {
 userSchema.methods.isPasswordCorrect = async function(password){
     return await bcrypt.compare(password, this.password)
 }
-
+userSchema.methods.generateAccessToken = function(){
+    jwt.sign(
+       {
+         _id: this.id,
+         email: this.email,
+         username: this.username,
+         fullname: this.fullname
+       },
+       process.env.ACCESS_TOKEN_SECRET,
+       {
+          expiresIn: process.env.ACCESS_TOKEN_EXPIRY
+       }
+    )
+}
+userSchema.methods.generateRefreshToken = function(){
+    jwt.sign(
+       {
+         _id: this.id,
+       },
+       process.env.REFRESH_TOKEN_SECRET,
+       {
+          expiresIn: process.env.REFRESH_TOKEN_EXPIRY
+       }
+    )
+}
 export const User = mongoose.model("User", userSchema)
